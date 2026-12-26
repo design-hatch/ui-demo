@@ -306,6 +306,8 @@ function PersonStep({
   const errors = check(form);
   const shown: Partial<typeof errors> = checked ? errors : {};
   const next = () => {
+    // 键盘弹着时，下面几项的提示会被操作栏挡住
+    Keyboard.dismiss();
     setChecked(true);
     if (Object.values(errors).every((error) => error === undefined)) onNext();
   };

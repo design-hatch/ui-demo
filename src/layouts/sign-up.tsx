@@ -12,8 +12,9 @@ import { SelectField } from "@/components/ui/select-field";
 import { Steps } from "@/components/ui/steps";
 import { TextField } from "@/components/ui/text-field";
 import { TopBar } from "@/components/ui/top-bar";
+import { parseDay } from "../api";
+import type { Activity } from "../api-types";
 import { useScrolled } from "../use-scrolled";
-import { ACTIVITY, TODAY } from "./sample-data";
 
 export type SignUpForm = {
   date: Date;
@@ -38,21 +39,22 @@ const SUBMIT: Record<SignUpStatus, string> = {
   failed: "没成功，点这里重试",
 };
 
-/** 最近的四个日子：今天、明天，再加这周末两天 */
-const QUICK_DAYS = [0, 1, 3, 4].map((offset) => {
-  const date = addDays(TODAY, offset);
-  const [, weekday = ""] = formatDay(date).split(" ");
-  return { date, label: ["今天", "明天"][offset] ?? weekday };
-});
+/** 最近的四天。样板写死了“今天”，在模块最外层就算好了，真的用要每次打开时算 */
+const quickDays = () =>
+  [0, 1, 2, 3].map((offset) => {
+    const date = addDays(new Date(), offset);
+    const [, weekday = ""] = formatDay(date).split(" ");
+    return { date, label: ["今天", "明天"][offset] ?? weekday };
+  });
 
 /** 还没动过的表单：日期先停在活动那天，姓名取自个人资料 */
-export const NEW_FORM: SignUpForm = {
-  date: ACTIVITY.day,
+export const newForm = (activity: Activity): SignUpForm => ({
+  date: parseDay(activity.date),
   name: "张三",
   phone: "",
   experience: "",
   emergency: "",
-};
+});
 
 function check({ name, phone, experience }: SignUpForm) {
   const digits = phone.replace(/\s/g, "");
@@ -75,7 +77,8 @@ const formatPhone = (phone: string) =>
 const sameDay = (a: Date, b: Date) => dayNumber(a) === dayNumber(b);
 
 export type SignUpPageProps = {
-  initialForm?: SignUpForm;
+  activity: Activity;
+  initialForm: SignUpForm;
   initialStep?: SignUpStep;
   initialStatus?: SignUpStatus;
   onBack: () => void;
@@ -87,7 +90,8 @@ export type SignUpPageProps = {
 
 /** 设计稿“表单”：分步的选日期、填写、确认、提交中、没提交成功 */
 export function SignUpPage({
-  initialForm = NEW_FORM,
+  activity,
+  initialForm,
   initialStep = 0,
   initialStatus = "idle",
   onBack,
@@ -122,6 +126,7 @@ export function SignUpPage({
       </TopBar>
       {step === 0 && (
         <DateStep
+          activity={activity}
           date={form.date}
           onChange={(date) => change({ date })}
           onScroll={onScroll}
@@ -151,9 +156,9 @@ export function SignUpPage({
           <View className="gap-1">
             <SectionHeader title="活动" />
             <DescriptionList>
-              <DescriptionItem label="名称" value={ACTIVITY.title} />
-              <DescriptionItem label="时间" value={`${formatDay(form.date)} ${ACTIVITY.time}`} />
-              <DescriptionItem label="集合" value={ACTIVITY.place} />
+              <DescriptionItem label="名称" value={activity.title} />
+              <DescriptionItem label="时间" value={`${formatDay(form.date)} ${activity.time}`} />
+              <DescriptionItem label="集合" value={activity.place} />
             </DescriptionList>
           </View>
           <View className="gap-1">
@@ -215,16 +220,19 @@ function Body({
 }
 
 function DateStep({
+  activity,
   date,
   onChange,
   onScroll,
   onNext,
 }: {
+  activity: Activity;
   date: Date;
   onChange: (date: Date) => void;
   onScroll: Scroll;
   onNext: () => void;
 }) {
+  const [today] = useState(() => new Date());
   return (
     <Body
       onScroll={onScroll}
@@ -233,7 +241,7 @@ function DateStep({
         <BottomBar
           variant="info"
           title={formatDay(date)}
-          description={`${ACTIVITY.time} 在${ACTIVITY.place}集合`}
+          description={`${activity.time} 在${activity.place}集合`}
           primary={{ label: "下一步", onPress: onNext }}
           // 往上叠一截，圆角外面露出的才是内容
           className="-mt-6"
@@ -241,7 +249,7 @@ function DateStep({
       }
     >
       <View className="flex-row gap-2">
-        {QUICK_DAYS.map((day) => (
+        {quickDays().map((day) => (
           <QuickDate
             key={day.label}
             label={day.label}
@@ -252,7 +260,7 @@ function DateStep({
           />
         ))}
       </View>
-      <Calendar min={TODAY} value={date} onValueChange={onChange} />
+      <Calendar min={today} value={date} onValueChange={onChange} />
     </Body>
   );
 }

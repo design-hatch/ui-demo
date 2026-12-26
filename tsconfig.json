@@ -4,7 +4,14 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "verbatimModuleSyntax": true,
-    "paths": { "@/*": ["./src/*"] }
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
   },
-  "include": ["src", "nativewind-env.d.ts", ".expo/types/**/*.ts", "expo-env.d.ts"]
+  "include": [
+    "src",
+    "nativewind-env.d.ts"
+  ]
 }

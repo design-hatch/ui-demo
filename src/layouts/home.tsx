@@ -1,22 +1,33 @@
-import { type ComponentRef, type Ref, useImperativeHandle, useRef } from "react";
-import { ScrollView, View } from "react-native";
+import { type Ref, useImperativeHandle, useRef } from "react";
+import { FlatList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Carousel } from "@/components/ui/carousel";
 import { SearchIcon } from "@/components/ui/icons";
-import { LoadMore } from "@/components/ui/load-more";
+import { LoadMore, type LoadMoreStatus } from "@/components/ui/load-more";
+import { PageState } from "@/components/ui/page-state";
 import { PhotoCard } from "@/components/ui/photo-card";
+import { PullRefresh } from "@/components/ui/pull-refresh";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SkeletonBlock, SkeletonGroup } from "@/components/ui/skeleton";
 import { TopBar } from "@/components/ui/top-bar";
 import { BellIcon } from "../sample-icons";
+import { type ApiError, imageOf } from "../api";
+import type { Banner, Post } from "../api-types";
+import { ErrorState } from "../error-state";
 import { useScrolled } from "../use-scrolled";
-import { type Banner, BANNERS, type Post, POSTS } from "./sample-data";
+import { StateArea } from "./state-area";
 
 export type HomePageProps = {
-  /** 第一次打开，内容还没到 */
-  loading?: boolean;
-  /** 打开时就停在最下面，对照“已滚动到底”用 */
-  startAtEnd?: boolean;
+  /** 还没拿到是 undefined，显示骨架屏 */
+  banners: readonly Banner[] | undefined;
+  posts: readonly Post[] | undefined;
+  /** 第一次加载就失败。已经有内容时不看它，由下拉刷新自己说明 */
+  error: ApiError | undefined;
+  loading: boolean;
+  loadMore: LoadMoreStatus;
+  onLoadMore: () => void;
+  onRetry: () => void;
+  onRefresh: () => Promise<unknown>;
   /** 正在看这一页。切走以后轮播图不再自动翻 */
   active?: boolean;
   onSearch: () => void;
@@ -28,10 +39,16 @@ export type HomePageProps = {
   ref?: Ref<{ scrollToTop: () => void }>;
 };
 
-/** 设计稿“框架”：未滚动、已滚动到底、首次加载。底部标签栏由外面放 */
+/** 底部标签栏由外面放 */
 export function HomePage({
-  loading = false,
-  startAtEnd = false,
+  banners,
+  posts,
+  error,
+  loading,
+  loadMore,
+  onLoadMore,
+  onRetry,
+  onRefresh,
   active = true,
   onSearch,
   onNotifications,
@@ -42,8 +59,12 @@ export function HomePage({
 }: HomePageProps) {
   const insets = useSafeAreaInsets();
   const { scrolled, onScroll } = useScrolled();
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  useImperativeHandle(ref, () => ({ scrollToTop: () => scroll.current?.scrollTo({ y: 0 }) }), []);
+  const list = useRef<FlatList<Post>>(null);
+  useImperativeHandle(
+    ref,
+    () => ({ scrollToTop: () => list.current?.scrollToOffset({ offset: 0 }) }),
+    [],
+  );
   return (
     <View className="flex-1 bg-ui-bg-page">
       <TopBar
@@ -55,33 +76,64 @@ export function HomePage({
           { icon: BellIcon, label: "通知", onPress: onNotifications },
         ]}
       />
-      {loading ? (
-        <HomeSkeleton />
-      ) : (
-        <ScrollView
-          ref={scroll}
+      {banners && posts ? (
+        // 组件里的 FlatList 是通栏列表，固定带分割线和白底，放不了图文卡片，只能用 React Native 的
+        <FlatList
+          ref={list}
+          data={posts}
+          keyExtractor={(post) => post.id}
           onScroll={onScroll}
-          onContentSizeChange={
-            startAtEnd ? () => scroll.current?.scrollToEnd({ animated: false }) : undefined
-          }
+          renderScrollComponent={(props) => <PullRefresh {...props} onRefresh={onRefresh} />}
+          onEndReachedThreshold={1}
+          onEndReached={() => loadMore === "idle" && onLoadMore()}
           contentContainerStyle={{
+            flexGrow: 1,
             paddingTop: 8,
             // 标签栏高 72，最后一条停在它上方 16
             paddingBottom: insets.bottom + 88,
           }}
-        >
-          <Carousel
-            autoPlay={active}
-            items={BANNERS.map((banner) => ({ ...banner, onPress: () => onOpenBanner(banner) }))}
-          />
-          <View className="gap-3 px-4 pt-6">
-            <SectionHeader title="为你推荐" action={{ label: "全部", onPress: onSeeAll }} />
-            {POSTS.map((post) => (
-              <PhotoCard key={post.title} {...post} onPress={() => onOpenPost(post)} />
-            ))}
-            <LoadMore status="end" />
-          </View>
-        </ScrollView>
+          ListHeaderComponent={
+            banners.length === 0 && posts.length === 0 ? undefined : (
+              <>
+                {banners.length > 0 && (
+                  <Carousel
+                    autoPlay={active}
+                    items={banners.map((banner) => ({
+                      image: imageOf(banner.image),
+                      label: banner.label,
+                      onPress: () => onOpenBanner(banner),
+                    }))}
+                  />
+                )}
+                <SectionHeader
+                  title="为你推荐"
+                  action={{ label: "全部", onPress: onSeeAll }}
+                  className="mx-4 mb-3 mt-6"
+                />
+              </>
+            )
+          }
+          renderItem={({ item: post }) => (
+            <PhotoCard
+              {...post}
+              image={imageOf(post.image)}
+              onPress={() => onOpenPost(post)}
+              className="mx-4 mb-3"
+            />
+          )}
+          ListEmptyComponent={
+            <StateArea>
+              <PageState type="empty" title="还没有内容" message="过一会儿再来看看。" />
+            </StateArea>
+          }
+          ListFooterComponent={
+            posts.length > 0 ? <LoadMore status={loadMore} onRetry={onLoadMore} /> : undefined
+          }
+        />
+      ) : error ? (
+        <ErrorState error={error} retrying={loading} onRetry={onRetry} />
+      ) : (
+        <HomeSkeleton />
       )}
     </View>
   );

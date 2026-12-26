@@ -2,3 +2,10 @@
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css";
 @import "nativewind/theme";
+@import "./ui-theme.css";
+@import "./brand.css";
+
+/* NativeWind 默认把 1rem 当作 14，设计稿按 16 计 */
+:root {
+  font-size: 16px;
+}

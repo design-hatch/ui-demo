@@ -8,7 +8,7 @@ import { formatDay } from "@/components/ui/date";
 import { Dialog } from "@/components/ui/dialog";
 import { CircleXIcon, EllipsisIcon, MapPinIcon } from "@/components/ui/icons";
 import { ImageFill } from "@/components/ui/image-fill";
-import { useColor } from "@/components/ui/lib";
+import { type IconComponent, useColor } from "@/components/ui/lib";
 import { ListGroup, ListItem } from "@/components/ui/list";
 import { PhotoItem } from "@/components/ui/photo-item";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -18,28 +18,32 @@ import { TopBar } from "@/components/ui/top-bar";
 import {
   BookmarkIcon,
   CalendarIcon,
+  CupSodaIcon,
+  FootprintsIcon,
   MessageIcon,
   Share2Icon,
+  ShirtIcon,
   TicketIcon,
   UsersIcon,
 } from "../sample-icons";
+import { imageOf, parseDay } from "../api";
+import type { Activity } from "../api-types";
 import { useScrolled } from "../use-scrolled";
-import { ACTIVITY } from "./sample-data";
 
 const COVER = 320;
 /** 正文盖住封面图下边这么多，露出圆角 */
 const OVERLAP = 24;
 
 export type ActivityDetailPageProps = {
-  /** 报了哪天的名。没报名不传 */
-  joinedOn?: Date;
+  activity: Activity;
   /** 打开时就停在最下面，对照“已滚动”用 */
   startAtEnd?: boolean;
   /** 封面图还铺在状态栏后面，那里要用白字 */
   onCoverChange: (covered: boolean) => void;
   onBack: () => void;
   onSignUp: () => void;
-  onCancelSignUp: () => void;
+  /** 返回 false 是没成功，对话框留着 */
+  onCancelSignUp: () => Promise<boolean>;
   onViewTicket: () => void;
   onShare: () => void;
   onSave: () => void;
@@ -49,7 +53,7 @@ export type ActivityDetailPageProps = {
 
 /** 设计稿“详情”：图文详情的未滚动、已滚动、已报名 */
 export function ActivityDetailPage({
-  joinedOn,
+  activity,
   startAtEnd = false,
   onCoverChange,
   onBack,
@@ -63,12 +67,12 @@ export function ActivityDetailPage({
   const insets = useSafeAreaInsets();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [sheet, setSheet] = useState<"more" | "joined">();
-  const [canceling, setCanceling] = useState(false);
+  const [canceling, setCanceling] = useState<false | "ask" | "loading">(false);
   // 正文的上边碰到顶部栏时，图就算滚走了
   const { scrolled, onScroll } = useScrolled(COVER - OVERLAP - insets.top - 56);
   useEffect(() => onCoverChange(!scrolled), [scrolled, onCoverChange]);
-  const joined = joinedOn !== undefined;
-  const [day = "", weekday = ""] = formatDay(joinedOn ?? ACTIVITY.day).split(" ");
+  const joined = activity.signedUpOn !== null;
+  const [day = "", weekday = ""] = formatDay(parseDay(activity.signedUpOn ?? activity.date)).split(" ");
 
   return (
     <View className="flex-1 bg-ui-bg-page">
@@ -82,7 +86,7 @@ export function ActivityDetailPage({
         contentInsetAdjustmentBehavior="never"
       >
         <View style={{ height: COVER }}>
-          <ImageFill source={ACTIVITY.image} />
+          <ImageFill source={imageOf(activity.image)} />
           <CoverShade />
         </View>
         <View
@@ -92,32 +96,32 @@ export function ActivityDetailPage({
         >
           <View className="gap-3">
             <View className="flex-row gap-2">
-              {ACTIVITY.tags.map((tag) => (
-                <Tag key={tag.label} {...tag} />
+              {activity.tags.map((tag, index) => (
+                <Tag key={index} label={tag} tone={index === 0 ? "brand" : "success"} />
               ))}
             </View>
             <Text
               accessibilityRole="header"
               className="text-ui-3xl font-bold leading-8 text-ui-text-primary"
             >
-              {ACTIVITY.title}
+              {activity.title}
             </Text>
             <ListGroup divider="inset-icon">
               <ListItem
                 icon={CalendarIcon}
-                title={`${day} ${weekday} ${ACTIVITY.time}`}
-                description={ACTIVITY.duration}
+                title={`${day} ${weekday} ${activity.time}`}
+                description={activity.duration}
                 onPress={onOpen}
               />
               <ListItem
                 icon={MapPinIcon}
-                title={ACTIVITY.place}
-                description={ACTIVITY.distance}
+                title={activity.place}
+                description={activity.distance}
                 onPress={onOpen}
               />
               <ListItem
                 icon={UsersIcon}
-                title={`${ACTIVITY.people + (joined ? 1 : 0)} 人已报名`}
+                title={`${activity.people + (joined ? 1 : 0)} 人已报名`}
                 description={`${joined ? "你、" : ""}小林、阿月等，点开看全部`}
                 onPress={onOpen}
               />
@@ -125,28 +129,33 @@ export function ActivityDetailPage({
           </View>
           <View className="gap-1">
             <SectionHeader title="活动介绍" />
-            <Text className="text-ui-lg leading-[27px] text-ui-text-primary">{ACTIVITY.intro}</Text>
+            <Text className="text-ui-lg leading-[27px] text-ui-text-primary">{activity.intro}</Text>
           </View>
           <View className="gap-3">
             <SectionHeader title="需要带什么" />
-            {ACTIVITY.bring.map((item) => (
-              <BringRow key={item.text} {...item} />
+            {activity.bring.map((text, index) => (
+              <BringRow key={index} icon={BRING_ICONS[index % 3]} text={text} />
             ))}
           </View>
           <ListGroup>
             <ListItem
               icon={MessageIcon}
               title="评论"
-              value={String(ACTIVITY.comments)}
+              value={String(activity.comments)}
               onPress={onOpen}
             />
           </ListGroup>
           <View className="gap-3">
             <SectionHeader title="相关活动" action={{ label: "全部", onPress: onOpen }} />
             <ListGroup divider="inset-image">
-              {ACTIVITY.related.map((item) => (
-                <PhotoItem key={item.title} {...item} onPress={onOpen} />
-              ))}
+              <PhotoItem
+                image={imageOf("/photos/evening-run.jpg")}
+                title="城市夜跑 5 公里"
+                tag="运动"
+                description="体育馆西门，步行 12 分钟"
+                meta="12月26日 19:30"
+                onPress={onOpen}
+              />
             </ListGroup>
           </View>
         </View>
@@ -154,7 +163,7 @@ export function ActivityDetailPage({
 
       {scrolled ? (
         <TopBar
-          title={ACTIVITY.title}
+          title={activity.title}
           scrolled
           onBack={onBack}
           actions={[{ icon: EllipsisIcon, label: "更多", onPress: () => setSheet("more") }]}
@@ -174,7 +183,7 @@ export function ActivityDetailPage({
       <BottomBar
         variant="info"
         title={joined ? `${weekday}见` : "免费"}
-        description={joined ? `${ACTIVITY.time} 集合` : `还剩 ${ACTIVITY.seats} 个名额`}
+        description={joined ? `${activity.time} 集合` : `还剩 ${activity.seats} 个名额`}
         primary={
           joined
             ? { label: "已报名", status: "done", onPress: () => setSheet("joined") }
@@ -195,28 +204,29 @@ export function ActivityDetailPage({
       <ActionSheet
         visible={sheet === "joined"}
         onClose={() => setSheet(undefined)}
-        title={ACTIVITY.title}
-        message={`${day} ${ACTIVITY.time}，${ACTIVITY.place}`}
+        title={activity.title}
+        message={`${day} ${activity.time}，${activity.place}`}
         items={[
           { icon: TicketIcon, label: "查看凭证", onPress: onViewTicket },
           {
             icon: CircleXIcon,
             label: "取消报名",
-            onPress: () => setCanceling(true),
+            onPress: () => setCanceling("ask"),
             danger: true,
           },
         ]}
       />
       <Dialog
-        visible={canceling}
+        visible={canceling !== false}
         title="取消这次报名？"
         message="名额会让给别人，之后有空位还能再报。"
         danger
         primary={{
-          label: "取消报名",
-          onPress: () => {
-            setCanceling(false);
-            onCancelSignUp();
+          label: canceling === "loading" ? "正在取消" : "取消报名",
+          loading: canceling === "loading",
+          onPress: async () => {
+            setCanceling("loading");
+            setCanceling((await onCancelSignUp()) ? false : "ask");
           },
         }}
         secondary={{ label: "先不取消", onPress: () => setCanceling(false) }}
@@ -225,7 +235,9 @@ export function ActivityDetailPage({
   );
 }
 
-function BringRow({ icon: Icon, text }: (typeof ACTIVITY.bring)[number]) {
+const BRING_ICONS = [FootprintsIcon, CupSodaIcon, ShirtIcon] as const;
+
+function BringRow({ icon: Icon = ShirtIcon, text }: { icon?: IconComponent; text: string }) {
   const color = useColor("text-secondary");
   return (
     <View className="flex-row items-center gap-3">

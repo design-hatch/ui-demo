@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Easing } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { TabBar } from "@/components/ui/tab-bar";
-import { type SampleTab, TABS } from "../../../layouts/tabs";
+import { type SampleTab, TABS } from "../../layouts/tabs";
 
 /** 一级页面。页面由导航库管，标签栏用组件，换页的过渡照 workspace 的动效表配 */
 export default function SampleTabsLayout() {

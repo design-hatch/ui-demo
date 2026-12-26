@@ -1,0 +1,14 @@
+/* 换肤：橙色。写在 ui-theme.css 之后 */
+:root {
+  --ui-palette-brand-50: #fff5ed;
+  --ui-palette-brand-100: #ffe8d5;
+  --ui-palette-brand-200: #ffcfaa;
+  --ui-palette-brand-300: #ffae74;
+  --ui-palette-brand-400: #ff8a3d;
+  --ui-palette-brand-500: #f26c17;
+  --ui-palette-brand-600: #d95408;
+  --ui-palette-brand-700: #a83c06;
+  --ui-palette-brand-800: #862f0b;
+  --ui-palette-brand-900: #6b270d;
+  --ui-palette-brand-950: #3a1204;
+}

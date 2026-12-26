@@ -6,8 +6,20 @@
     "version": "0.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "ios": { "bundleIdentifier": "dev.ui.demo", "supportsTablet": false },
-    "android": { "package": "dev.ui.demo" },
-    "plugins": ["expo-router"]
+    "ios": {
+      "bundleIdentifier": "dev.ui.demo",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "dev.ui.demo",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon-foreground.png",
+        "backgroundColor": "#E8590C"
+      }
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "icon": "./assets/icon.png"
   }
 }

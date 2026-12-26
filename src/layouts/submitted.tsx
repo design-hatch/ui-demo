@@ -2,16 +2,19 @@ import { View } from "react-native";
 import { PageState } from "@/components/ui/page-state";
 import { formatDay } from "@/components/ui/date";
 import { TopBar } from "@/components/ui/top-bar";
-import { ACTIVITY } from "./sample-data";
 import { StateArea } from "./state-area";
 
 /** 设计稿“状态_提交成功”：不放返回按钮，免得回到已经提交的表单 */
 export function SignedUpPage({
   date,
+  time,
+  place,
   onDone,
   onViewActivity,
 }: {
   date: Date;
+  time: string;
+  place: string;
   onDone: () => void;
   onViewActivity: () => void;
 }) {
@@ -24,7 +27,7 @@ export function SignedUpPage({
         <PageState
           type="success"
           title="报名成功"
-          message={`${day} ${ACTIVITY.time}，${ACTIVITY.place}见。`}
+          message={`${day} ${time}，${place}见。`}
           primary={{ label: "完成", onPress: onDone }}
           secondary={{ label: "查看活动", onPress: onViewActivity }}
         />

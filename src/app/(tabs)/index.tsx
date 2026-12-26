@@ -1,24 +1,36 @@
 import { useIsFocused, useRouter, useScrollToTop } from "expo-router";
 import { useRef } from "react";
-import { HomePage } from "../../../layouts/home";
-import { BANNERS, POSTS } from "../../../layouts/sample-data";
-import { soon } from "../../../soon";
+import { api } from "../../api";
+import { HomePage } from "../../layouts/home";
+import { soon } from "../../soon";
+import { useLoad } from "../../use-load";
+import { usePages } from "../../use-pages";
 
 export default function HomeScreen() {
   const router = useRouter();
   const ref = useRef<{ scrollToTop: () => void }>(null);
   useScrollToTop(ref);
-  const openActivity = () => router.push("/sample/activity");
+  const banners = useLoad(api.banners);
+  const posts = usePages(api.posts);
+  const reload = () => Promise.all([banners.reload(), posts.reload()]);
+  const openActivity = () => router.push("/activity");
   return (
     <HomePage
       ref={ref}
+      banners={banners.data}
+      posts={posts.items}
+      error={posts.error ?? banners.error}
+      loading={posts.loading || banners.loading}
+      loadMore={posts.status}
+      onLoadMore={posts.loadMore}
+      onRetry={() => reload().catch(() => {})}
+      onRefresh={reload}
       active={useIsFocused()}
       onSearch={soon}
       onNotifications={soon}
-      // 只做了徒步这一个活动的详情
-      onOpenBanner={(banner) => (banner === BANNERS[0] ? openActivity() : soon())}
-      onOpenPost={(post) => (post === POSTS[0] ? openActivity() : soon())}
-      onSeeAll={soon}
+      onOpenBanner={openActivity}
+      onOpenPost={openActivity}
+      onSeeAll={() => router.push("/posts")}
     />
   );
 }

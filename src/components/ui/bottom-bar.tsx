@@ -11,8 +11,8 @@ import { usePresence } from "@/components/ui/motion";
 import { PressLayer } from "@/components/ui/press-layer";
 import { Text } from "@/components/ui/text";
 
-/** 和 Button 一样写，大小和宽度由操作栏决定 */
-type PrimaryAction = Omit<ButtonProps, "size" | "className">;
+/** 和 Button 一样写，大小、宽度和左右留白由操作栏决定 */
+type PrimaryAction = Omit<ButtonProps, "size" | "tight" | "className">;
 /** 主要按钮在加载时，它跟着禁用 */
 type SecondaryAction = Omit<PrimaryAction, "variant" | "status">;
 
@@ -110,7 +110,8 @@ function Content(props: BottomBarProps) {
             disabled={props.secondary.disabled || props.primary.status === "loading"}
             className="w-28"
           />
-          <Button {...props.primary} className="flex-1" />
+          {/* 和别的东西并排的都用 tight：360 宽的手机上，“没成功，点这里重试”才放得进一行 */}
+          <Button {...props.primary} tight className="flex-1" />
         </View>
       );
     case "stacked":
@@ -132,7 +133,7 @@ function Content(props: BottomBarProps) {
               <BottomBarItem key={item.label} {...item} className="w-13" />
             ))}
           </View>
-          <Button {...props.primary} className="flex-1" />
+          <Button {...props.primary} tight className="flex-1" />
         </View>
       );
     case "info":
@@ -149,7 +150,7 @@ function Content(props: BottomBarProps) {
             )}
           </View>
           {/* 按钮宽 200。说明放不下时先缩按钮，缩到 128 才缩说明 */}
-          <Button {...props.primary} className="w-50 min-w-32 shrink-[1000]" />
+          <Button {...props.primary} tight className="w-50 min-w-32 shrink-[1000]" />
         </View>
       );
     case "select":

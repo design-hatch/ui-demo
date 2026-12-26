@@ -333,14 +333,15 @@ function MapPanel({
   };
 
   return (
-    <GestureDetector gesture={pan}>
-      <Animated.View
-        pointerEvents={visible ? "auto" : "none"}
-        accessibilityElementsHidden={!visible}
-        importantForAccessibility={visible ? "auto" : "no-hide-descendants"}
-        style={[{ position: "absolute", top: 0, left: 0, right: 0, height: full }, slide]}
-        testID={testID}
-      >
+    // 位移写在 GestureDetector 外面：它的大小不跟着里面的位移走，Android 读屏会把露在它外面的几条当成在屏幕外
+    <Animated.View
+      pointerEvents={visible ? "auto" : "none"}
+      accessibilityElementsHidden={!visible}
+      importantForAccessibility={visible ? "auto" : "no-hide-descendants"}
+      style={[{ position: "absolute", top: 0, left: 0, right: 0, height: full }, slide]}
+      testID={testID}
+    >
+      <GestureDetector gesture={pan}>
         {/* 影子不往下偏，露在上边的才够明显 */}
         <View className="flex-1 rounded-t-ui-3xl bg-ui-bg-raised shadow-[0_0_40px_var(--ui-shadow-lg-color)]">
           <View
@@ -374,7 +375,7 @@ function MapPanel({
             </Animated.ScrollView>
           </GestureDetector>
         </View>
-      </Animated.View>
-    </GestureDetector>
+      </GestureDetector>
+    </Animated.View>
   );
 }

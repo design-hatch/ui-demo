@@ -1,0 +1,3 @@
+# 它的安装脚本只在缺少现成的二进制文件时才有用，不运行也能打包
+allowBuilds:
+  "@tailwindcss/oxide": false

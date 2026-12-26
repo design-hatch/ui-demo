@@ -1,0 +1,8 @@
+{
+  "style": "new-york",
+  "tailwind": { "css": "src/global.css", "baseColor": "neutral" },
+  "aliases": { "components": "@/components", "utils": "@/lib/utils" },
+  "registries": {
+    "@ui-mobile": "http://localhost:4873/r/mobile/{name}.json"
+  }
+}

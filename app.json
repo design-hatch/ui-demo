@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "接入 Demo",
+    "slug": "ui-demo",
+    "scheme": "ui-demo",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": { "bundleIdentifier": "dev.ui.demo", "supportsTablet": false },
+    "android": { "package": "dev.ui.demo" },
+    "plugins": ["expo-router"]
+  }
+}

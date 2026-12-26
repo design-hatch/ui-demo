@@ -12,3 +12,12 @@
   --ui-palette-brand-900: #6b270d;
   --ui-palette-brand-950: #3a1204;
 }
+
+/* 橙色属于“亮的品牌色”：白字压在 600 上只有 4.02:1，按 workspace 的 foundations/README.md“换肤”那张表改这四个。
+   写在 :root 里，不带 @media，浅色和深色都生效 */
+:root {
+  --color-ui-brand-solid: var(--ui-palette-brand-400);
+  --color-ui-brand-solid-hover: var(--ui-palette-brand-300);
+  --color-ui-brand-solid-pressed: var(--ui-palette-brand-500);
+  --color-ui-brand-on-solid: var(--ui-palette-brand-950);
+}

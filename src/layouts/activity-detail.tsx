@@ -67,7 +67,7 @@ export function ActivityDetailPage({
   const insets = useSafeAreaInsets();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [sheet, setSheet] = useState<"more" | "joined">();
-  const [canceling, setCanceling] = useState<false | "ask" | "loading">(false);
+  const [canceling, setCanceling] = useState<false | "ask" | "loading" | "failed">(false);
   // 正文的上边碰到顶部栏时，图就算滚走了
   const { scrolled, onScroll } = useScrolled(COVER - OVERLAP - insets.top - 56);
   useEffect(() => onCoverChange(!scrolled), [scrolled, onCoverChange]);
@@ -219,14 +219,19 @@ export function ActivityDetailPage({
       <Dialog
         visible={canceling !== false}
         title="取消这次报名？"
-        message="名额会让给别人，之后有空位还能再报。"
+        // 对话框没有专门写失败原因的地方，轻提示又会被它盖住，只能换掉说明
+        message={
+          canceling === "failed"
+            ? "刚才没有取消成功，再试一次。"
+            : "名额会让给别人，之后有空位还能再报。"
+        }
         danger
         primary={{
           label: canceling === "loading" ? "正在取消" : "取消报名",
           loading: canceling === "loading",
           onPress: async () => {
             setCanceling("loading");
-            setCanceling((await onCancelSignUp()) ? false : "ask");
+            setCanceling((await onCancelSignUp()) ? false : "failed");
           },
         }}
         secondary={{ label: "先不取消", onPress: () => setCanceling(false) }}

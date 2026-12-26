@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { Keyboard, ScrollView, View } from "react-native";
+import { Banner } from "@/components/ui/banner";
 import { BottomBar } from "@/components/ui/bottom-bar";
 import { Calendar } from "@/components/ui/calendar";
 import { addDays, dayNumber, formatDay } from "@/components/ui/date";
@@ -47,12 +48,12 @@ const quickDays = () =>
     return { date, label: ["今天", "明天"][offset] ?? weekday };
   });
 
-/** 还没动过的表单：日期先停在活动那天，姓名取自个人资料 */
+/** 还没动过的表单：日期先停在活动那天，其余取自个人资料 */
 export const newForm = (activity: Activity): SignUpForm => ({
   date: parseDay(activity.date),
   name: "张三",
-  phone: "",
-  experience: "",
+  phone: "13800000000",
+  experience: "第一次参加",
   emergency: "",
 });
 
@@ -84,9 +85,14 @@ export type SignUpPageProps = {
   onBack: () => void;
   /** 改过任何一项就通知，离开前要不要先问一声由外面决定 */
   onFormChange?: (form: SignUpForm) => void;
-  /** 成功以后由外面离开这一页；返回 false 是没成功，按钮原位变成重试 */
-  onSubmit: (form: SignUpForm) => Promise<boolean>;
+  /** 成功以后由外面离开这一页；没成功就返回原因，不要抛出来 */
+  onSubmit: (form: SignUpForm) => Promise<SignUpFailure | undefined>;
+  /** 已经报过名，重试没有用，改成回去看活动 */
+  onViewActivity: () => void;
 };
+
+/** 样板只返回 false，说不出原因，也分不出能不能重试 */
+export type SignUpFailure = { title: string; message: string; retry: boolean };
 
 /** 设计稿“表单”：分步的选日期、填写、确认、提交中、没提交成功 */
 export function SignUpPage({
@@ -97,10 +103,12 @@ export function SignUpPage({
   onBack,
   onFormChange,
   onSubmit,
+  onViewActivity,
 }: SignUpPageProps) {
   const [form, setForm] = useState(initialForm);
   const [step, setStep] = useState<SignUpStep>(initialStep);
   const [status, setStatus] = useState(initialStatus);
+  const [failure, setFailure] = useState<SignUpFailure>();
   const { scrolled, onScroll, reset } = useScrolled();
 
   const change = (patch: Partial<SignUpForm>) => {
@@ -112,11 +120,14 @@ export function SignUpPage({
     Keyboard.dismiss();
     setStep(next);
     setStatus("idle");
+    setFailure(undefined);
     reset();
   };
   const submit = async () => {
     setStatus("loading");
-    if (!(await onSubmit(form))) setStatus("failed");
+    const failed = await onSubmit(form);
+    setFailure(failed);
+    if (failed) setStatus(failed.retry ? "failed" : "idle");
   };
 
   return (
@@ -148,11 +159,21 @@ export function SignUpPage({
           bar={
             <BottomBar
               variant="double"
-              primary={{ label: SUBMIT[status], status, onPress: submit }}
+              primary={
+                failure && !failure.retry
+                  ? { label: "查看活动", onPress: onViewActivity }
+                  : { label: SUBMIT[status], status, onPress: submit }
+              }
               secondary={{ label: "上一步", onPress: () => go(1) }}
             />
           }
         >
+          <Banner
+            visible={failure !== undefined && status !== "loading"}
+            tone="error"
+            title={failure?.title ?? ""}
+            message={failure?.message}
+          />
           <View className="gap-1">
             <SectionHeader title="活动" />
             <DescriptionList>

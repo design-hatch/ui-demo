@@ -13,9 +13,9 @@ for (const source of css) {
   const at = source.indexOf("@media (prefers-color-scheme: dark)");
   const [base, night] = at < 0 ? [source, ""] : [source.slice(0, at), source.slice(at)];
   for (const [, name = "", value = ""] of base.matchAll(/(--[\w-]+):\s*([^;]+);/g)) {
+    // 后写的文件压过前面的，不带 @media 就深浅色都算
     light.set(name, value);
-    // 后面的文件没有单独写深色时，@theme 里的浅色值压不过主题的深色
-    if (!name.startsWith("--color-") || !dark.has(name)) dark.set(name, value);
+    dark.set(name, value);
   }
   for (const [, name = "", value = ""] of night.matchAll(/(--[\w-]+):\s*([^;]+);/g))
     dark.set(name, value);

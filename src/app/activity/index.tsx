@@ -43,8 +43,6 @@ export default function ActivityScreen() {
             toast.success("已取消报名");
             return true;
           } catch {
-            // 对话框开着，轻提示会被盖住
-            toast.error("没有取消成功");
             return false;
           }
         }}

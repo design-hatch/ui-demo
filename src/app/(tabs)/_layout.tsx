@@ -34,7 +34,8 @@ export default function SampleTabsLayout() {
 
 /** 正在看哪个标签。上面盖着别的页面时，还是原来那一个 */
 function useCurrentTab() {
-  const [, group, tab = "index"] = useSegments() as string[];
+  // 样板在 app/sample/(tabs) 里，多一层目录，写的是 [, group, tab]。搬到最外层要少跳一段，类型检查查不出来
+  const [group, tab = "index"] = useSegments() as string[];
   const [last, setLast] = useState(tab);
   const current = group === "(tabs)" ? tab : last;
   if (current !== last) setLast(current);

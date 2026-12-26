@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
-import { SkeletonBlock, SkeletonGroup } from "@/components/ui/skeleton";
+import { View } from "react-native";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { TopBar } from "@/components/ui/top-bar";
 import { useActivity } from "../../activity";
@@ -19,11 +19,16 @@ export default function ActivityScreen() {
   if (!data) {
     return (
       <View className="flex-1 bg-ui-bg-page">
-        <TopBar onBack={router.back} />
         {error ? (
-          <ErrorState error={error} retrying={loading} onRetry={() => reload().catch(() => {})} />
+          <>
+            <TopBar onBack={router.back} />
+            <ErrorState error={error} retrying={loading} onRetry={() => reload().catch(() => {})} />
+          </>
         ) : (
-          <DetailSkeleton />
+          <>
+            <Skeleton type="detail" />
+            <TopBar variant="cover" onBack={router.back} className="absolute inset-x-0 top-0" />
+          </>
         )}
       </View>
     );
@@ -52,22 +57,5 @@ export default function ActivityScreen() {
         onOpen={soon}
       />
     </>
-  );
-}
-
-/** 组件库没有详情页的骨架，照页面的形状自己拼 */
-function DetailSkeleton() {
-  return (
-    <ScrollView scrollEnabled={false}>
-      <SkeletonGroup className="px-4 pt-2">
-        <View className="gap-4">
-          <SkeletonBlock className="h-56 rounded-ui-2xl" />
-          <SkeletonBlock className="h-6 w-60 rounded-ui-sm" />
-          <SkeletonBlock className="h-40 rounded-ui-2xl" />
-          <SkeletonBlock className="h-4 rounded-ui-sm" />
-          <SkeletonBlock className="h-4 w-50 rounded-ui-sm" />
-        </View>
-      </SkeletonGroup>
-    </ScrollView>
   );
 }

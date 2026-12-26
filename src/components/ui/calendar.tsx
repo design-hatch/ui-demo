@@ -201,7 +201,8 @@ export function DayCell({ day, state = "default", today = false, onPress }: DayC
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${formatDay(day)}${today ? "，今天" : ""}`}
+      // 上面的标题已经写了哪一年，每一格不再念年份
+      accessibilityLabel={`${formatDay(day, day)}${today ? "，今天" : ""}`}
       {...spokenState(
         { selected: filled || state === "in-range", disabled: !onPress },
         SPOKEN[state],

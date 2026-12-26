@@ -199,7 +199,8 @@ function DateTimePicker({
       wheels={[
         {
           label: "日期",
-          items: days.map((day) => (dayNumber(day) === today ? "今天" : formatDay(day))),
+          // 一天挨着一天，看得出是哪一年，不写年份才放得下
+          items: days.map((day) => (dayNumber(day) === today ? "今天" : formatDay(day, day))),
           index: dayNumber(date) - dayNumber(min),
           width: 164,
           onChange: (index) => change(days[index] ?? date, timeOf(date)),

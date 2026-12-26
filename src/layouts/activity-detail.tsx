@@ -95,7 +95,7 @@ export function ActivityDetailPage({
           style={{ marginTop: -OVERLAP, paddingBottom: OVERLAP * 2 }}
         >
           <View className="gap-3">
-            <View className="flex-row gap-2">
+            <View className="flex-row flex-wrap gap-2">
               {activity.tags.map((tag, index) => (
                 <Tag key={index} label={tag} tone={index === 0 ? "brand" : "success"} />
               ))}
@@ -219,12 +219,8 @@ export function ActivityDetailPage({
       <Dialog
         visible={canceling !== false}
         title="取消这次报名？"
-        // 对话框没有专门写失败原因的地方，轻提示又会被它盖住，只能换掉说明
-        message={
-          canceling === "failed"
-            ? "刚才没有取消成功，再试一次。"
-            : "名额会让给别人，之后有空位还能再报。"
-        }
+        message="名额会让给别人，之后有空位还能再报。"
+        error={canceling === "failed" ? "没有取消成功，请再试一次" : undefined}
         danger
         primary={{
           label: canceling === "loading" ? "正在取消" : "取消报名",

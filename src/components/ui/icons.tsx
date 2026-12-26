@@ -81,6 +81,15 @@ export const LockIcon = icon(
     <Path d="M7 11V7a5 5 0 0 1 10 0v4" />
   </>,
 );
+export const ClockAlertIcon = icon(
+  "ClockAlertIcon",
+  <>
+    <Path d="M12 6v6l4 2" />
+    <Path d="M20 12v5" />
+    <Path d="M20 21h.01" />
+    <Path d="M21.25 8.2A10 10 0 1 0 16 21.16" />
+  </>,
+);
 export const HourglassIcon = icon(
   "HourglassIcon",
   <>

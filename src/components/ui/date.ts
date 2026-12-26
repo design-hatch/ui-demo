@@ -40,7 +40,8 @@ export function formatMonth(date: Date): string {
   return `${date.getFullYear()}年${date.getMonth() + 1}月`;
 }
 
-/** 例如“12月24日 周四” */
-export function formatDay(date: Date): string {
-  return `${date.getMonth() + 1}月${date.getDate()}日 周${WEEKDAYS[date.getDay()]}`;
+/** 例如“12月24日 周四”；和 today 不是同一年的带上年份，“2027年1月2日 周六” */
+export function formatDay(date: Date, today = new Date()): string {
+  const year = date.getFullYear() === today.getFullYear() ? "" : `${date.getFullYear()}年`;
+  return `${year}${date.getMonth() + 1}月${date.getDate()}日 周${WEEKDAYS[date.getDay()]}`;
 }

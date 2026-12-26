@@ -18,8 +18,7 @@ export function ErrorState({
       {error.kind === "offline" ? (
         <PageState type="offline" title="没有网络" message="连上网以后再试一次。" primary={primary} />
       ) : error.kind === "timeout" ? (
-        // PageState 没有“超时”这一种，只能借用 error
-        <PageState type="error" title="等了太久没有回应" message="网络可能不太好，再试一次。" primary={primary} />
+        <PageState type="timeout" title="等了太久没有回应" message="网络可能不太好，再试一次。" primary={primary} />
       ) : (
         <PageState type="error" title="加载失败" message="服务器出了点问题，过一会儿再试。" primary={primary} />
       )}

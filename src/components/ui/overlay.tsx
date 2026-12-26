@@ -114,7 +114,8 @@ export function Overlay({
   }, [up, key]);
   // 从没显示出来过的，系统不会通知撤完，自己放行
   useEffect(() => {
-    if (up && !needed && !shown) return afterWindowGone(() => setUp(false));
+    if (!up || needed || shown) return;
+    return afterWindowGone(() => setUp(false));
   }, [up, needed, shown]);
   const setOuterInner = outer.setInner;
   useEffect(() => {
@@ -132,7 +133,8 @@ export function Overlay({
     [key],
   );
   useEffect(() => {
-    if (wanted) return whenClear(() => setTurn(true));
+    if (!wanted) return;
+    return whenClear(() => setTurn(true));
   }, [wanted]);
 
   // 离开的动画里沿用最后一次打开时的内容：使用方关闭时常会同时清掉数据

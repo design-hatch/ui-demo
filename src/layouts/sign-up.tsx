@@ -132,7 +132,7 @@ export function SignUpPage({
 
   return (
     <View className="flex-1 bg-ui-bg-page">
-      <TopBar title="报名" onBack={onBack} scrolled={scrolled}>
+      <TopBar title="报名" onBack={onBack} backDisabled={status === "loading"} scrolled={scrolled}>
         <Steps variant="compact" items={STEPS} current={step} className="px-4 pb-3 pt-2" />
       </TopBar>
       {step === 0 && (
@@ -189,7 +189,8 @@ export function SignUpPage({
                 label: "修改",
                 chevron: false,
                 // 提交时不能再改
-                onPress: () => status !== "loading" && go(1),
+                disabled: status === "loading",
+                onPress: () => go(1),
               }}
             />
             <DescriptionList>

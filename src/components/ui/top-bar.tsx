@@ -22,6 +22,8 @@ export type TopBarAction = {
 type Left = {
   /** 点返回时调用。不传就没有返回按钮 */
   onBack?: () => void;
+  /** 暂时不能返回，例如正在提交：返回变灰，点不动 */
+  backDisabled?: boolean;
   /** 左边不放返回，换成别的，例如关闭、打开抽屉 */
   leading?: TopBarAction;
 };
@@ -252,8 +254,10 @@ const hasLeading = ({ onBack, leading }: Left) => Boolean(leading ?? onBack);
 /** 封面图上和画面上的按钮要垫底，才看得清 */
 type Look = "ghost" | "elevated" | "media";
 
-function Leading({ onBack, leading, look }: Left & { look?: Look }) {
-  const button = leading ?? (onBack && { icon: ArrowLeftIcon, label: "返回", onPress: onBack });
+function Leading({ onBack, backDisabled, leading, look }: Left & { look?: Look }) {
+  const button =
+    leading ??
+    (onBack && { icon: ArrowLeftIcon, label: "返回", disabled: backDisabled, onPress: onBack });
   return button && <Action {...button} look={look} />;
 }
 

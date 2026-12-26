@@ -46,7 +46,7 @@ export function SkeletonBlock({ className }: { className: string }) {
   return <View className={cx("max-w-full bg-ui-bg-pressed", className)} />;
 }
 
-export type SkeletonType = "text" | "list" | "card" | "grid";
+export type SkeletonType = "text" | "list" | "card" | "grid" | "detail";
 
 /** 列表每一行标题和说明的宽度，长短不一才像真实内容 */
 const ROWS = [
@@ -94,9 +94,34 @@ const SHAPES: Record<SkeletonType, ReactNode> = {
       ))}
     </View>
   ),
+  // 照带头图的详情页：正文的圆角往上盖住图的一截
+  detail: (
+    <View>
+      <SkeletonBlock className="h-80" />
+      <View className="-mt-6 gap-6 rounded-t-ui-3xl bg-ui-bg-page px-4 pt-5">
+        <View className="gap-3">
+          <View className="flex-row gap-2">
+            <SkeletonBlock className="h-6 w-10 rounded-ui-full" />
+            <SkeletonBlock className="h-6 w-10 rounded-ui-full" />
+          </View>
+          <SkeletonBlock className="h-8 w-60 rounded-ui-sm" />
+          <SkeletonBlock className="h-60 rounded-ui-2xl" />
+        </View>
+        <View className="gap-3">
+          <SkeletonBlock className="h-5 w-20 rounded-ui-sm" />
+          <SkeletonBlock className="h-3.5 rounded-ui-sm" />
+          <SkeletonBlock className="h-3.5 rounded-ui-sm" />
+          <SkeletonBlock className="h-3.5 w-55 rounded-ui-sm" />
+        </View>
+      </View>
+    </View>
+  ),
 };
 
-/** 骨架屏 Skeleton：整页首次加载时用，内容到了直接替换。加载失败要换成错误提示，不要一直显示 */
+/**
+ * 骨架屏 Skeleton：整页首次加载时用，内容到了直接替换。加载失败要换成错误提示，不要一直显示。
+ * detail 自带头图和左右留白，外面不要再留边，顶部栏用 cover 盖在上面
+ */
 export function Skeleton({ type, className }: { type: SkeletonType; className?: string }) {
   return <SkeletonGroup className={className}>{SHAPES[type]}</SkeletonGroup>;
 }

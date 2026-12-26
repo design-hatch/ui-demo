@@ -53,7 +53,10 @@ type ScrollRef = ComponentRef<typeof ScrollView>;
 type Phase = "pulling" | "ready" | "refreshing" | "success" | "error";
 
 export type PullRefreshProps = Omit<ScrollViewProps, "refreshControl" | "bounces" | "ref"> & {
-  /** 松手以后调用。返回的 Promise 完成就显示“已更新”，出错就显示“刷新失败” */
+  /**
+   * 松手以后调用。返回的 Promise 完成就显示“已更新”，出错就显示“刷新失败”。
+   * TanStack Query 的 refetch 默认出错也算完成，要写成 refetch({ throwOnError: true })
+   */
   onRefresh: () => Promise<unknown>;
   /** 一打开就刷新一次：先显示上次的内容，同时去拿新的 */
   defaultRefreshing?: boolean;

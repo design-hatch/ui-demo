@@ -1,6 +1,7 @@
 import { View } from "react-native";
 import { Button, type ButtonStatus } from "@/components/ui/button";
 import {
+  ClockAlertIcon,
   CloudAlertIcon,
   HourglassIcon,
   InboxIcon,
@@ -12,12 +13,13 @@ import { StatusIcon } from "@/components/ui/status-icon";
 import { Text } from "@/components/ui/text";
 
 export type PageStateType =
-  "empty" | "offline" | "error" | "forbidden" | "success" | "failed" | "processing";
+  "empty" | "offline" | "error" | "timeout" | "forbidden" | "success" | "failed" | "processing";
 
 const LOOKS: Record<PageStateType, { box: string; color: string; icon?: IconComponent }> = {
   empty: { box: "bg-ui-brand-muted", color: "brand-text", icon: InboxIcon },
   offline: { box: "bg-ui-bg-sunken", color: "text-secondary", icon: WifiOffIcon },
   error: { box: "bg-ui-bg-sunken", color: "text-secondary", icon: CloudAlertIcon },
+  timeout: { box: "bg-ui-bg-sunken", color: "text-secondary", icon: ClockAlertIcon },
   forbidden: { box: "bg-ui-bg-sunken", color: "text-secondary", icon: LockIcon },
   success: { box: "bg-ui-success-muted", color: "success-text" },
   failed: { box: "bg-ui-error-muted", color: "error-text" },

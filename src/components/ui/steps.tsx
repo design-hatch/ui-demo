@@ -154,7 +154,7 @@ function Line({ filled, className }: { filled: boolean; className: string }) {
     <View
       className={cx(
         "transition-colors duration-100",
-        filled ? "bg-ui-brand-solid" : "bg-ui-border-default",
+        filled ? "bg-ui-border-selected" : "bg-ui-border-default",
         className,
       )}
     />

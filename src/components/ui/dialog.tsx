@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { ScrollView, View } from "react-native";
+import { type ReactNode, useEffect } from "react";
+import { AccessibilityInfo, ScrollView, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { cx } from "@/components/ui/lib";
 import { Overlay } from "@/components/ui/overlay";
@@ -29,6 +29,8 @@ export type DialogProps = {
   onRequestClose?: () => void;
   /** 标题下面的内容，例如 <TextField sunken hideLabel /> */
   children?: ReactNode;
+  /** 没做成的原因，写在按钮上面，例如“没有删除成功，请再试一次”。对话框开着时轻提示会被盖住，不要用它说 */
+  error?: string;
   testID?: string;
 };
 
@@ -46,6 +48,7 @@ export function Dialog({
   stacked = false,
   onRequestClose,
   children,
+  error,
   testID,
 }: DialogProps) {
   const busy = primary.loading === true;
@@ -58,6 +61,7 @@ export function Dialog({
       variant={danger ? "danger-solid" : "primary"}
       status={busy ? "loading" : "idle"}
       disabled={primary.disabled}
+      tight={!stacked}
       className={stacked ? undefined : "flex-1"}
       testID={testID && `${testID}-primary`}
     />
@@ -69,6 +73,7 @@ export function Dialog({
       onPress={secondary.onPress}
       variant={stacked ? "ghost" : "secondary"}
       disabled={secondary.disabled || busy}
+      tight={!stacked}
       className={stacked ? undefined : "flex-1"}
       testID={testID && `${testID}-secondary`}
     />
@@ -111,6 +116,7 @@ export function Dialog({
                     <Text className="text-center text-ui-md text-ui-text-secondary">{message}</Text>
                   )}
                   {children}
+                  {error !== undefined && <DialogError text={error} />}
                 </View>
                 <View className={cx(stacked ? "gap-2" : "flex-row gap-3")}>
                   {stacked ? [primaryButton, secondaryButton] : [secondaryButton, primaryButton]}
@@ -122,4 +128,12 @@ export function Dialog({
       )}
     </Overlay>
   );
+}
+
+function DialogError({ text }: { text: string }) {
+  // 出现时念一遍，等读屏把手头的念完再念
+  useEffect(() => {
+    AccessibilityInfo.announceForAccessibilityWithOptions(text, { queue: true });
+  }, [text]);
+  return <Text className="text-center text-ui-md text-ui-error-text">{text}</Text>;
 }

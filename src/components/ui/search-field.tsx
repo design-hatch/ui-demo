@@ -3,6 +3,7 @@ import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { fieldBackground, FieldOutline, type InputProps } from "@/components/ui/field";
 import { CircleXIcon, SearchIcon } from "@/components/ui/icons";
+import { useAutoFocus } from "@/components/ui/keyboard";
 import { cx, useColor } from "@/components/ui/lib";
 import { usePresence } from "@/components/ui/motion";
 import { Text, TextInput } from "@/components/ui/text";
@@ -13,6 +14,8 @@ export type SearchFieldProps = InputProps & {
   onChangeText?: (value: string) => void;
   /** 点“取消”时先清空文字、收起键盘，再调用它，用来退出搜索 */
   onCancel?: () => void;
+  /** 旁边已经有返回时关掉，不再显示“取消” */
+  cancelable?: boolean;
   disabled?: boolean;
   /** 放在白色页面上：改用凹陷底色，不加影子 */
   sunken?: boolean;
@@ -24,17 +27,20 @@ export function SearchField({
   value,
   onChangeText,
   onCancel,
+  cancelable = true,
   disabled = false,
   sunken,
   className,
   placeholder = "搜索",
   onFocus,
   onBlur,
+  autoFocus: wantsFocus,
   ...input
 }: SearchFieldProps) {
   const ref = useRef<ComponentRef<typeof TextInput>>(null);
+  const autoFocus = useAutoFocus(ref, wantsFocus);
   const [focused, setFocused] = useState(false);
-  const cancel = usePresence(focused);
+  const cancel = usePresence(focused && cancelable);
   const cancelWidth = useSharedValue(0);
   const reveal = useAnimatedStyle(() => ({
     width: cancel.progress.get() * cancelWidth.get(),
@@ -63,6 +69,7 @@ export function SearchField({
           autoCapitalize="none"
           {...input}
           ref={ref}
+          autoFocus={autoFocus}
           accessibilityState={{ disabled }}
           editable={!disabled}
           value={value}

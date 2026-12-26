@@ -45,6 +45,7 @@ export type TopBarProps = {
   | (Right & { variant: "root"; title: string })
   /** 大标题：没滚动时标题是滚动内容里的第一块 LargeTitle，滚走以后才显示在这里 */
   | (Left & Right & { variant: "large"; title: string })
+  /** 有返回时，搜索框旁边不再显示“取消” */
   | (Left & { variant: "search"; search: SearchFieldProps })
   | {
       /** 多选 */
@@ -133,7 +134,12 @@ function Row(props: TopBarProps) {
           )}
         >
           <Leading {...props} />
-          <SearchField sunken={props.surface} {...props.search} className="flex-1" />
+          <SearchField
+            sunken={props.surface}
+            cancelable={!hasLeading(props)}
+            {...props.search}
+            className="flex-1"
+          />
         </View>
       );
     case "select":

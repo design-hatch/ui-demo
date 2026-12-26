@@ -29,7 +29,7 @@ export type TabBarProps<Value extends string> = {
   /** 3 到 5 个一级入口 */
   items: readonly TabBarItem<Value>[];
   value: Value;
-  /** 松手时调用。没有跟着改 value 的话，选中的底色会滑回原处 */
+  /** 点了另一项，松手时调用。在这里先判断能不能换（例如要先登录），能换才改 value；不改就停在原处 */
   onValueChange?: (value: Value) => void;
   /** 再点一次当前这一项，用来回到顶部 */
   onReselect?: (value: Value) => void;
@@ -40,7 +40,7 @@ export type TabBarProps<Value extends string> = {
 
 /**
  * 底部标签栏 TabBar：切换一级页面。悬浮在内容上方，自己让出底部安全区；最后一条内容要停在它上方 16。
- * 选中的底色滑到新的一项上，手指按下就出发，松手才换页；换页的过渡用下面的 TabPages
+ * 选中的底色只跟着 value 走，变了才滑到新的一项上，不会先滑过去再退回来；换页的过渡用下面的 TabPages
  */
 export function TabBar<Value extends string>({
   items,
@@ -55,22 +55,13 @@ export function TabBar<Value extends string>({
 
   // 底色在第几项上，滑动途中是小数
   const position = useSharedValue(active);
-  // 已经在往哪一项滑。同一个目标不重新出发，不然按下和松手各起一次，后半程会慢下来
-  const target = useRef(active);
-  const slideTo = (index: number) => {
-    if (target.current === index) return;
-    // 原来没有选中的，直接放好
-    position.set(target.current < 0 || index < 0 ? index : move(index));
-    target.current = index;
-  };
-  // 手指离开以后和 value 对一次：没松在这一项上，或者外面没有改 value，底色滑回去
-  const [released, setReleased] = useState(0);
-  const release = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(release.current), []);
+  const previous = useRef(active);
   useEffect(() => {
-    slideTo(active);
-    // 只在选中项变了、手指离开时对一次，slideTo 每次渲染都是新的，不放进依赖
-  }, [active, released]);
+    if (previous.current === active) return;
+    // 原来没有选中的，直接放好
+    position.set(previous.current < 0 || active < 0 ? active : move(active));
+    previous.current = active;
+  }, [active, position]);
 
   // 百分比按自己的宽度算，自己的宽度正好是一项加一个间隔
   const slide = useAnimatedStyle(() => ({
@@ -105,14 +96,6 @@ export function TabBar<Value extends string>({
                 index={index}
                 position={position}
                 selected={selected}
-                onPressIn={() => {
-                  clearTimeout(release.current);
-                  slideTo(index);
-                }}
-                // 松手时 onPress 可能排在后面，等它先改完 value 再对
-                onPressOut={() => {
-                  release.current = setTimeout(() => setReleased((count) => count + 1), 0);
-                }}
                 onPress={() => (selected ? onReselect?.(value) : onValueChange?.(item.value))}
               />
             );
@@ -136,15 +119,11 @@ function Item({
   index,
   position,
   selected,
-  onPressIn,
-  onPressOut,
   onPress,
 }: TabBarItem & {
   index: number;
   position: SharedValue<number>;
   selected: boolean;
-  onPressIn: () => void;
-  onPressOut: () => void;
   onPress: () => void;
 }) {
   // 颜色跟着底色走：选中和未选中的各画一层，底色盖住多少，选中的那层就露出多少
@@ -157,8 +136,6 @@ function Item({
       accessibilityState={{ selected }}
       // 文字画了两层，自己写一遍，读屏才不会念两次
       accessibilityLabel={unread ? `${label}，${unreadText(unread)}` : label}
-      onPressIn={onPressIn}
-      onPressOut={onPressOut}
       onPress={onPress}
       className="flex-1"
     >

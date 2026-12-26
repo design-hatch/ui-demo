@@ -3,8 +3,9 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } fr
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
+import { KeyboardReady } from "@/components/ui/keyboard";
 import { cx } from "@/components/ui/lib";
-import { usePresence } from "@/components/ui/motion";
+import { DURATION, usePresence } from "@/components/ui/motion";
 import {
   cancelLeaving,
   finishLeaving,
@@ -81,6 +82,16 @@ export function Overlay({
   // Modal 显示出来以后才开始动画，不然开头几帧看不到
   const [shown, setShown] = useState(false);
   const { mounted, progress } = usePresence(open, { speed, ready: shown });
+  // Android 的窗口显示出来以后还要几十毫秒才能弹键盘，系统不通知，等一次滑入的时间，留足余量
+  const [keyboardReady, setKeyboardReady] = useState(Platform.OS !== "android");
+  useEffect(() => {
+    if (Platform.OS !== "android" || !shown) return;
+    const timer = setTimeout(() => setKeyboardReady(true), DURATION.slow);
+    return () => {
+      clearTimeout(timer);
+      setKeyboardReady(false);
+    };
+  }, [shown]);
   // iOS 上先撤外层的话，系统撤掉的是它上面的那个，外层会留在屏幕上挡住操作
   const [inner, setInner] = useState(0);
   const needed = mounted || inner > 0;
@@ -167,7 +178,9 @@ export function Overlay({
             pointerEvents="box-none"
             style={[{ flex: 1 }, inside]}
           >
-            <Outer value={context}>{content(progress)}</Outer>
+            <KeyboardReady value={keyboardReady}>
+              <Outer value={context}>{content(progress)}</Outer>
+            </KeyboardReady>
           </Animated.View>
         </KeyboardAvoidingView>
         {/* 离开时盖住内容，免得按钮点两次。不用 pointerEvents：iOS 上会让输入框马上失焦，键盘一收内容就跳。

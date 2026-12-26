@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ComponentRef, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { ChevronRightIcon } from "@/components/ui/icons";
 import { cx, type IconComponent, useColor } from "@/components/ui/lib";
@@ -32,7 +32,7 @@ export function DescriptionList({
 export type DescriptionItemProps = {
   label: string;
   value: string;
-  /** inline 左右排，内容最多两行；更长的用 stacked 上下排 */
+  /** inline 左右排，内容两行放不下时自动改成上下排，不会省略；stacked 一直上下排 */
   layout?: "inline" | "stacked";
   /** 能复制或能点开的才传：尾部多一个图标，整行都能点 */
   action?: {
@@ -45,6 +45,9 @@ export type DescriptionItemProps = {
   testID?: string;
 };
 
+/** 左右排时内容最高到这里：text-ui-lg 一行高 24，两行 48，多出半行就是第三行了 */
+const MAX_HEIGHT = 60;
+
 /** 描述项 DescriptionItem：放进 DescriptionList */
 export function DescriptionItem({
   label,
@@ -54,7 +57,17 @@ export function DescriptionItem({
   testID,
 }: DescriptionItemProps) {
   const iconColor = useColor("text-secondary");
-  const inline = layout === "inline";
+  const content = useRef<ComponentRef<typeof Text>>(null);
+  // 记下放不下的是哪一段内容，换了内容再从左右排量起
+  const [tooLong, setTooLong] = useState<string>();
+  const inline = layout === "inline" && tooLong !== value;
+  useLayoutEffect(() => {
+    if (!inline) return;
+    // 这里量是同步的，改成上下排以后才显示出来，不会闪
+    content.current?.measure((_x, _y, width, height) => {
+      if (width > 0 && height > MAX_HEIGHT) setTooLong(value);
+    });
+  }, [inline, label, value]);
   const Icon = action && (action.icon ?? ChevronRightIcon);
 
   const row = (pressed: boolean) => (
@@ -70,7 +83,7 @@ export function DescriptionItem({
         )}
       >
         <Text
-          numberOfLines={inline ? 2 : undefined}
+          ref={content}
           className={cx("flex-1 text-ui-lg text-ui-text-primary", inline && "text-right")}
         >
           {value}

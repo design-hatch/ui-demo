@@ -107,6 +107,8 @@ export type ButtonProps = {
   disabled?: boolean;
   icon?: IconComponent;
   trailingIcon?: IconComponent;
+  /** 左右留白收到 12。宽度由外面定死、又很窄时用，例如对话框里两个并排：加载时转圈和四个字才放得下 */
+  tight?: boolean;
   /** 只用来排布，例如 flex-1、self-start */
   className?: string;
   testID?: string;
@@ -122,6 +124,7 @@ export function Button({
   disabled = false,
   icon,
   trailingIcon: TrailingIcon,
+  tight = false,
   className,
   testID,
 }: ButtonProps) {
@@ -141,7 +144,12 @@ export function Button({
 
   // 写在 Pressable 外面：按下时内容不变，不用跟着重新渲染
   const content = (
-    <View className={cx("flex-row items-center justify-center gap-2", dimension.content)}>
+    <View
+      className={cx(
+        "flex-row items-center justify-center gap-2",
+        tight ? "px-3" : dimension.content,
+      )}
+    >
       {status === "loading" && !disabled ? (
         <Spinner size={dimension.icon} color={spinnerColor} onSolid={look.onSolid} />
       ) : (

@@ -1,10 +1,18 @@
-import { type ComponentRef, type RefObject, useEffect, useState } from "react";
+import {
+  type ComponentRef,
+  createContext,
+  type RefObject,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import {
   Keyboard,
   type KeyboardEvent,
   type KeyboardMetrics,
   LayoutAnimation,
   Platform,
+  type TextInput,
   type View,
 } from "react-native";
 
@@ -53,4 +61,24 @@ export function useKeyboardOverlap(
   }, [ref, enabled]);
 
   return overlap;
+}
+
+/** 所在的窗口能不能弹键盘了。只有浮层是单独的窗口，由 overlay.tsx 传；写在页面里的一直能 */
+export const KeyboardReady = createContext(true);
+
+/**
+ * 一出现就开始输入。返回值传给 TextInput 的 autoFocus，不要直接传使用方给的那个：
+ * Android 上浮层刚出现时系统不给它键盘，只有光标，要等能弹了再聚焦
+ */
+export function useAutoFocus(
+  ref: RefObject<ComponentRef<typeof TextInput> | null>,
+  autoFocus = false,
+): boolean {
+  const ready = useContext(KeyboardReady);
+  // 只看刚出现的时候，和 autoFocus 一样
+  const [late] = useState(autoFocus && !ready);
+  useEffect(() => {
+    if (late && ready) ref.current?.focus();
+  }, [late, ready, ref]);
+  return autoFocus && !late;
 }

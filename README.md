@@ -53,7 +53,7 @@ curl -X POST localhost:8094/scenario -d '{"name":"error","times":1,"only":"page=
 
 ## 更新组件
 
-组件取自 `ui` 仓库的 `784c6b6`。更新会覆盖装好的文件，做法见 `ui` 仓库 README 的“更新”。
+组件取自 `ui` 仓库的 `251eccd`。更新会覆盖装好的文件，做法见 `ui` 仓库 README 的“更新”。
 
 ## 许可证
 

@@ -55,6 +55,8 @@ type Phase = "pulling" | "ready" | "refreshing" | "success" | "error";
 export type PullRefreshProps = Omit<ScrollViewProps, "refreshControl" | "bounces" | "ref"> & {
   /** 松手以后调用。返回的 Promise 完成就显示“已更新”，出错就显示“刷新失败” */
   onRefresh: () => Promise<unknown>;
+  /** 一打开就刷新一次：先显示上次的内容，同时去拿新的 */
+  defaultRefreshing?: boolean;
   ref?: Ref<ScrollRef>;
   /** 外框的排布和底色，例如 bg-ui-bg-surface */
   className?: string;
@@ -66,6 +68,7 @@ export type PullRefreshProps = Omit<ScrollViewProps, "refreshControl" | "bounces
  */
 export function PullRefresh({
   onRefresh,
+  defaultRefreshing = false,
   className,
   ref,
   onScroll,
@@ -73,28 +76,38 @@ export function PullRefresh({
   onScrollEndDrag,
   ...props
 }: PullRefreshProps) {
-  const [phase, setPhase] = useState<Phase>("pulling");
+  const [phase, setPhase] = useState<Phase>(defaultRefreshing ? "refreshing" : "pulling");
   /** iOS 自己拉开了多少 */
   const native = useSharedValue(0);
   /** 我们撑开了多少：Android 跟着手指走，刷新时停在 OPEN */
-  const held = useSharedValue(0);
+  const held = useSharedValue(defaultRefreshing ? OPEN : 0);
   const offset = useSharedValue(0);
   const dragging = useSharedValue(false);
   const ready = useSharedValue(false);
   /** 正在刷新或者显示结果，这时再拉不会重来 */
-  const busy = useSharedValue(false);
+  const busy = useSharedValue(defaultRefreshing);
 
   const latest = useRef(onRefresh);
   useEffect(() => {
     latest.current = onRefresh;
   }, [onRefresh]);
-  const refresh = () => {
-    setPhase("refreshing");
+  const load = useCallback(() => {
     latest.current().then(
       () => setPhase("success"),
       () => setPhase("error"),
     );
+  }, []);
+  const refresh = () => {
+    setPhase("refreshing");
+    load();
   };
+  // 只在一开始刷新一次，后面再改 defaultRefreshing 不算
+  const started = useRef(!defaultRefreshing);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    load();
+  }, [load]);
   const cross = (enough: boolean) => {
     setPhase(enough ? "ready" : "pulling");
     if (enough) haptic("threshold");

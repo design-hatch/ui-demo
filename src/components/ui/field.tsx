@@ -2,12 +2,15 @@ import {
   type ComponentProps,
   type ComponentRef,
   type ReactNode,
+  type Ref,
   useEffect,
+  useImperativeHandle,
   useRef,
   useState,
 } from "react";
 import { Pressable, type PressableProps, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { useAutoFocus } from "@/components/ui/keyboard";
 import { cx, useColor } from "@/components/ui/lib";
 import { move } from "@/components/ui/motion";
 import { StatusIcon } from "@/components/ui/status-icon";
@@ -42,6 +45,8 @@ type FieldState = {
   error?: string;
   disabled?: boolean;
   readOnly?: boolean;
+  /** 在凹陷底色上：字深一档才看得清 */
+  sunken?: boolean;
 };
 
 /**
@@ -112,6 +117,7 @@ export function FieldLabel({
   error,
   disabled,
   readOnly,
+  sunken,
 }: FieldState & { label: string; collapsed: boolean; offset?: number }) {
   const progress = useSharedValue(collapsed ? 0 : 1);
   useEffect(() => {
@@ -133,7 +139,7 @@ export function FieldLabel({
       ? "text-ui-error-text"
       : active
         ? "text-ui-brand-text"
-        : readOnly
+        : readOnly || sunken
           ? "text-ui-text-secondary"
           : "text-ui-text-tertiary";
   const text = (size: string, numberOfLines?: number) => (
@@ -163,8 +169,12 @@ export function FieldLabel({
 }
 
 /** 没填时右侧的“必填”“选填” */
-export function FieldRequirement({ children }: { children: string }) {
-  return <Text className="text-ui-xs text-ui-text-tertiary">{children}</Text>;
+export function FieldRequirement({ sunken, children }: { sunken?: boolean; children: string }) {
+  return (
+    <Text className={cx("text-ui-xs", sunken ? "text-ui-text-secondary" : "text-ui-text-tertiary")}>
+      {children}
+    </Text>
+  );
 }
 
 /** 框下面的一行：说明，出错时换成错误文字 */
@@ -246,11 +256,14 @@ export function Field({
               error={error}
               disabled={disabled}
               readOnly={readOnly}
+              sunken={sunken}
             />
           )}
           {children}
         </View>
-        {requirement && collapsed && <FieldRequirement>{requirement}</FieldRequirement>}
+        {requirement && collapsed && (
+          <FieldRequirement sunken={sunken}>{requirement}</FieldRequirement>
+        )}
         {trailing}
         <FieldOutline active={active} error={Boolean(error)} />
       </Pressable>
@@ -259,8 +272,12 @@ export function Field({
   );
 }
 
+/** 从外面让它开始输入，例如键盘上点了“下一项” */
+export type FieldRef = { focus: () => void };
+
 export type InputFieldProps = InputProps &
   FieldProps & {
+    ref?: Ref<FieldRef>;
     value: string;
     onChangeText?: (value: string) => void;
     readOnly?: boolean;
@@ -270,6 +287,7 @@ export type InputFieldProps = InputProps &
 
 /** 单行输入：文本框和密码框都是它，只有左右两边放的东西不同 */
 export function InputField({
+  ref: outerRef,
   label,
   value,
   onChangeText,
@@ -286,12 +304,15 @@ export function InputField({
   placeholder,
   onFocus,
   onBlur,
+  autoFocus: wantsFocus,
   ...input
 }: InputFieldProps & {
   leading?: ReactNode;
   trailing?: (focused: boolean) => ReactNode;
 }) {
   const ref = useRef<ComponentRef<typeof TextInput>>(null);
+  useImperativeHandle(outerRef, () => ({ focus: () => ref.current?.focus() }), []);
+  const autoFocus = useAutoFocus(ref, wantsFocus);
   const [focused, setFocused] = useState(false);
   const editable = !disabled && !readOnly;
   const collapsed = isCollapsed({
@@ -326,6 +347,7 @@ export function InputField({
       <TextInput
         {...input}
         ref={ref}
+        autoFocus={autoFocus}
         accessibilityLabel={label}
         accessibilityState={{ disabled: !editable }}
         accessibilityHint={error ?? helper}

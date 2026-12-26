@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { Button } from "@/components/ui/button";
+import { Button, type ButtonStatus } from "@/components/ui/button";
 import {
   CloudAlertIcon,
   HourglassIcon,
@@ -30,7 +30,8 @@ export type PageStateProps = {
   message?: string;
   /** 换成和内容有关的图标；成功和失败固定用状态图标 */
   icon?: IconComponent;
-  primary?: { label: string; onPress: () => void; loading?: boolean };
+  /** 进度和结果直接写在按钮上，例如“正在申请”“已申请”，和 Button 的 status 一样 */
+  primary?: { label: string; onPress?: () => void; status?: ButtonStatus };
   secondary?: { label: string; onPress: () => void };
   className?: string;
 };
@@ -70,13 +71,7 @@ export function PageState({
       </View>
       {(primary || secondary) && (
         <View className="min-w-[200px] gap-2">
-          {primary && (
-            <Button
-              label={primary.label}
-              onPress={primary.onPress}
-              status={primary.loading ? "loading" : "idle"}
-            />
-          )}
+          {primary && <Button {...primary} />}
           {secondary && (
             <Button label={secondary.label} onPress={secondary.onPress} variant="ghost" />
           )}

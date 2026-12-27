@@ -1,7 +1,7 @@
 import { type ImageSourcePropType, Pressable, View } from "react-native";
 import { CheckIcon } from "@/components/ui/icons";
 import { cx, useColor } from "@/components/ui/lib";
-import { Photo } from "@/components/ui/photo";
+import { Photo } from "@/components/ui/parts/photo";
 import { PressLayer } from "@/components/ui/press-layer";
 import { useRowActions } from "@/components/ui/row-actions";
 import { Tag, type TagTone } from "@/components/ui/tag";

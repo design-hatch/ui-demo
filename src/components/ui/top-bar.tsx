@@ -8,6 +8,7 @@ import { ArrowLeftIcon, CloseIcon } from "@/components/ui/icons";
 import { cx, type IconComponent } from "@/components/ui/lib";
 import { SearchField, type SearchFieldProps } from "@/components/ui/search-field";
 import { Text } from "@/components/ui/text";
+import { useSides } from "@/components/ui/use-sides";
 
 export type TopBarAction = {
   icon: IconComponent;
@@ -79,6 +80,10 @@ export type TopBarProps = {
 export function TopBar(props: TopBarProps) {
   const { scrolled = false, surface = false, children, className, testID } = props;
   const insets = useSafeAreaInsets();
+  const sides = useSides();
+  // 全屏的画面上，按钮留在屏幕两角
+  const { paddingLeft, paddingRight } =
+    props.variant === "media" ? { paddingLeft: insets.left, paddingRight: insets.right } : sides;
   const onPicture = props.variant === "cover" || props.variant === "media";
 
   return (
@@ -86,7 +91,7 @@ export function TopBar(props: TopBarProps) {
       testID={testID}
       // 按钮之间的空处留给下面的图
       pointerEvents={onPicture ? "box-none" : "auto"}
-      style={{ paddingTop: insets.top }}
+      style={{ paddingTop: insets.top, paddingLeft, paddingRight }}
       // 内容写在后面，不提高一层会盖住影子
       className={cx("z-10", className)}
     >

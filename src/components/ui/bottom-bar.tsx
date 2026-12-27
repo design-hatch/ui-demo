@@ -4,12 +4,13 @@ import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reani
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { FadeLayer } from "@/components/ui/fade-layer";
-import { FloatingBar } from "@/components/ui/floating-bar";
+import { FloatingBar } from "@/components/ui/parts/floating-bar";
 import { useKeyboardOverlap } from "@/components/ui/keyboard";
 import { cx, type IconComponent, useColor } from "@/components/ui/lib";
 import { usePresence } from "@/components/ui/motion";
 import { PressLayer } from "@/components/ui/press-layer";
 import { Text } from "@/components/ui/text";
+import { useSides } from "@/components/ui/use-sides";
 
 /** 和 Button 一样写，大小、宽度和左右留白由操作栏决定 */
 type PrimaryAction = Omit<ButtonProps, "size" | "tight" | "className">;
@@ -66,6 +67,7 @@ export function BottomBar(props: BottomBarProps) {
   const { covering = false, surface = false, avoidKeyboard = true, className, testID } = props;
   const variant = props.variant ?? "single";
   const insets = useSafeAreaInsets();
+  const sides = useSides();
   const ref = useRef<ComponentRef<typeof View>>(null);
   const keyboard = useKeyboardOverlap(ref, avoidKeyboard);
   // 按钮下面至少留 16：没有底部安全区的机型，或者停在键盘上面时
@@ -79,7 +81,10 @@ export function BottomBar(props: BottomBarProps) {
       testID={testID}
       // 批量选择是悬浮的，两边和下面的空处留给内容
       pointerEvents={variant === "select" ? "box-none" : "auto"}
-      style={{ paddingBottom: keyboard > 0 ? keyboard + rest : Math.max(insets.bottom, rest) }}
+      style={{
+        ...sides,
+        paddingBottom: keyboard > 0 ? keyboard + rest : Math.max(insets.bottom, rest),
+      }}
       className={className}
     >
       <FadeLayer
@@ -108,10 +113,12 @@ function Content(props: BottomBarProps) {
             {...props.secondary}
             variant="elevated"
             disabled={props.secondary.disabled || props.primary.status === "loading"}
-            className="w-28"
+            tight
+            className="max-w-28 shrink-0 grow-[1000]"
           />
-          {/* 和别的东西并排的都用 tight：360 宽的手机上，“没成功，点这里重试”才放得进一行 */}
-          <Button {...props.primary} tight className="flex-1" />
+          {/* 和别的东西并排的都用 tight。“没成功，点这里重试”放进一行要 198：左边宽 112，
+              320 宽的手机上不够时先缩左边 */}
+          <Button {...props.primary} tight className="shrink grow basis-[198px]" />
         </View>
       );
     case "stacked":

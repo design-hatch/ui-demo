@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { addDays, dayNumber, formatDay, snapMinutes } from "@/components/ui/date";
-import { Wheel, type WheelProps } from "@/components/ui/wheel";
+import { Wheel, type WheelProps } from "@/components/ui/parts/wheel";
 
 export type PickerOption = { value: string; label: string };
 

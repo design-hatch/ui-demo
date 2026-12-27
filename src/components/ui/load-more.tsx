@@ -3,7 +3,7 @@ import { AccessibilityInfo } from "react-native";
 import { Button } from "@/components/ui/button";
 import { ArrowUpIcon } from "@/components/ui/icons";
 import { useColor } from "@/components/ui/lib";
-import { ListStatus } from "@/components/ui/list-status";
+import { ListStatus } from "@/components/ui/parts/list-status";
 import { Spinner } from "@/components/ui/spinner";
 import { StatusIcon } from "@/components/ui/status-icon";
 

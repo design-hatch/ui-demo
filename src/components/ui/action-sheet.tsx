@@ -4,7 +4,7 @@ import { GestureDetector } from "react-native-gesture-handler";
 import { Button } from "@/components/ui/button";
 import { cx, type IconComponent, useColor } from "@/components/ui/lib";
 import { PressLayer } from "@/components/ui/press-layer";
-import { Sheet } from "@/components/ui/sheet";
+import { Sheet } from "@/components/ui/parts/sheet";
 import { Text } from "@/components/ui/text";
 
 export type ActionSheetItemProps = {

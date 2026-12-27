@@ -35,7 +35,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import { haptic } from "@/components/ui/haptics";
 import { ArrowDownIcon, ArrowUpIcon } from "@/components/ui/icons";
 import { cx, useColor } from "@/components/ui/lib";
-import { ListStatus } from "@/components/ui/list-status";
+import { ListStatus } from "@/components/ui/parts/list-status";
 import { DURATION, move } from "@/components/ui/motion";
 import { Spinner } from "@/components/ui/spinner";
 import { StatusIcon } from "@/components/ui/status-icon";

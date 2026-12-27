@@ -3,7 +3,7 @@ import { AccessibilityInfo, ScrollView, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { cx } from "@/components/ui/lib";
 import { Overlay } from "@/components/ui/overlay";
-import { PopIn } from "@/components/ui/pop-in";
+import { PopIn } from "@/components/ui/parts/pop-in";
 import { Text } from "@/components/ui/text";
 
 type DialogAction = {

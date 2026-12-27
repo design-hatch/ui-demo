@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { move } from "@/components/ui/motion";
 import { Overlay } from "@/components/ui/overlay";
+import { useSheetSides, WIDEST } from "@/components/ui/use-sides";
 
 type SheetProps = {
   visible: boolean;
@@ -56,6 +57,7 @@ function Panel({
 }) {
   const insets = useSafeAreaInsets();
   const { height: screen } = useWindowDimensions();
+  const sides = useSheetSides();
   // 量出高度之前当作一整屏，先停在屏幕外面
   const height = useSharedValue(screen);
   const drag = useSharedValue(0);
@@ -88,13 +90,18 @@ function Panel({
   }));
 
   return (
-    <View pointerEvents="box-none" className="flex-1 justify-end">
+    <View
+      pointerEvents="box-none"
+      className="flex-1 items-center justify-end"
+      style={{ paddingTop: insets.top }}
+    >
+      {/* 键盘弹出、屏幕又矮时跟着变矮，标题和关闭按钮不会顶到屏幕外面 */}
       <Animated.View
         onLayout={(event) => height.set(event.nativeEvent.layout.height)}
-        style={[{ maxHeight: screen * 0.9 }, slide]}
+        style={[{ width: "100%", maxWidth: WIDEST, maxHeight: screen * 0.9, flexShrink: 1 }, slide]}
         testID={testID}
       >
-        <View className="shrink overflow-hidden rounded-t-ui-3xl bg-ui-bg-raised">
+        <View className="shrink overflow-hidden rounded-t-ui-3xl bg-ui-bg-raised" style={sides}>
           {children(pan)}
           <View style={{ height: insets.bottom }} />
         </View>

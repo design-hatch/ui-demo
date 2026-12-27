@@ -2,7 +2,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { AccessibilityInfo, Keyboard, Platform } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { FloatingPanel } from "@/components/ui/floating-panel";
+import { FloatingPanel } from "@/components/ui/parts/floating-panel";
+import { isKeyboardOpen } from "@/components/ui/keyboard";
 import { cx, useColor } from "@/components/ui/lib";
 import { move, usePresence } from "@/components/ui/motion";
 import { Spinner } from "@/components/ui/spinner";
@@ -100,7 +101,8 @@ export function Toaster() {
   const raise = useSharedValue(0);
   useEffect(() => {
     // 弹出键盘时停在键盘上面 24
-    const shown = Keyboard.addListener("keyboardDidShow", ({ endCoordinates: { height } }) => {
+    const shown = Keyboard.addListener("keyboardDidShow", ({ endCoordinates }) => {
+      const height = isKeyboardOpen(endCoordinates) ? endCoordinates.height : 0;
       const keyboard = Platform.OS === "ios" ? height : height + insets.bottom;
       raise.set(move(Math.max(0, keyboard + 24 - rest)));
     });

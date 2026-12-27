@@ -11,7 +11,7 @@ import {
   finishLeaving,
   startLeaving,
   whenClear,
-} from "@/components/ui/overlay-queue";
+} from "@/components/ui/parts/overlay-queue";
 
 /** 外面那层浮层：外层关了，里面的跟着关；里面的撤完了，外层才能撤 */
 const Outer = createContext<{

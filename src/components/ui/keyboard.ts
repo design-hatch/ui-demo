@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import {
+  Dimensions,
   Keyboard,
   type KeyboardEvent,
   type KeyboardMetrics,
@@ -15,6 +16,15 @@ import {
   type TextInput,
   type View,
 } from "react-native";
+
+/**
+ * 键盘是不是真的开着。iOS 上没开也会报“出现”：转屏、折叠时报的是原来的位置，没贴着屏幕底边；
+ * 打开“首选交叉淡出过渡效果”以后，位置会报成 0
+ */
+export function isKeyboardOpen({ screenY, height }: KeyboardMetrics): boolean {
+  if (Platform.OS !== "ios") return true;
+  return screenY > 0 && screenY + height >= Dimensions.get("window").height - 1;
+}
 
 /**
  * 键盘盖住这一块多高，没盖住是 0；变化时和键盘一起移动。固定在页面底部的栏用它让开键盘。
@@ -35,13 +45,13 @@ export function useKeyboardOverlap(
       }
       setOverlap(next);
     };
-    const cover = ({ screenY }: KeyboardMetrics, duration?: number) => {
+    const ios = Platform.OS === "ios";
+    const cover = (keyboard: KeyboardMetrics, duration?: number) => {
       ref.current?.measureInWindow((_x, y, _width, height) => {
-        // iOS 打开“首选交叉淡出过渡效果”以后，键盘的位置会报成 0，当作没盖住
-        change(screenY === 0 ? 0 : Math.max(0, y + height - screenY), duration);
+        const over = isKeyboardOpen(keyboard) ? y + height - keyboard.screenY : 0;
+        change(Math.max(0, over), duration);
       });
     };
-    const ios = Platform.OS === "ios";
     const shown = Keyboard.addListener(
       ios ? "keyboardWillShow" : "keyboardDidShow",
       ({ endCoordinates, duration }: KeyboardEvent) => cover(endCoordinates, duration),

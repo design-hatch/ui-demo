@@ -10,11 +10,12 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
-import { FloatingBar } from "@/components/ui/floating-bar";
+import { FloatingBar } from "@/components/ui/parts/floating-bar";
 import { cx, type IconComponent, useColor } from "@/components/ui/lib";
 import { DURATION, EASING, move } from "@/components/ui/motion";
 import { Text } from "@/components/ui/text";
-import { type Unread, UnreadBadge, unreadText } from "@/components/ui/unread-badge";
+import { type Unread, UnreadBadge, unreadText } from "@/components/ui/parts/unread-badge";
+import { useSides } from "@/components/ui/use-sides";
 
 export type TabBarItem<Value extends string = string> = {
   value: Value;
@@ -51,6 +52,7 @@ export function TabBar<Value extends string>({
   testID,
 }: TabBarProps<Value>) {
   const insets = useSafeAreaInsets();
+  const sides = useSides();
   const active = items.findIndex((item) => item.value === value);
 
   // 底色在第几项上，滑动途中是小数
@@ -74,7 +76,7 @@ export function TabBar<Value extends string>({
       // 两边和下面的空处留给内容
       pointerEvents="box-none"
       // 没有底部安全区的机型，离屏幕底部也留 16
-      style={{ paddingBottom: Math.max(insets.bottom, 8) }}
+      style={{ ...sides, paddingBottom: Math.max(insets.bottom, 8) }}
       className={className}
     >
       <View pointerEvents="box-none" className="px-4 pb-2">

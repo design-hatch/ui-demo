@@ -20,8 +20,9 @@ import { CloseIcon } from "@/components/ui/icons";
 import { cx } from "@/components/ui/lib";
 import { DURATION, EASING, move } from "@/components/ui/motion";
 import { PressLayer } from "@/components/ui/press-layer";
-import { Sheet } from "@/components/ui/sheet";
+import { Sheet } from "@/components/ui/parts/sheet";
 import { Text } from "@/components/ui/text";
+import { useSheetSides, WIDEST } from "@/components/ui/use-sides";
 
 type SheetAction = {
   /** 写具体动作，例如“查看 12 个结果” */
@@ -227,7 +228,7 @@ export function MapSheet(props: MapSheetProps) {
     <View
       pointerEvents="box-none"
       onLayout={(event) => setArea(event.nativeEvent.layout.height)}
-      className="absolute inset-0 overflow-hidden"
+      className="absolute inset-0 items-center overflow-hidden"
     >
       {area > 0 && <MapPanel {...props} area={area} />}
     </View>
@@ -246,6 +247,7 @@ function MapPanel({
   area,
 }: MapSheetProps & { area: number }) {
   const insets = useSafeAreaInsets();
+  const sides = useSheetSides();
   const [level, setLevel] = useState(defaultLevel);
   const [header, setHeader] = useState(68);
   // 量出来之前当作很长
@@ -338,12 +340,18 @@ function MapPanel({
       pointerEvents={visible ? "auto" : "none"}
       accessibilityElementsHidden={!visible}
       importantForAccessibility={visible ? "auto" : "no-hide-descendants"}
-      style={[{ position: "absolute", top: 0, left: 0, right: 0, height: full }, slide]}
+      style={[
+        { position: "absolute", top: 0, width: "100%", maxWidth: WIDEST, height: full },
+        slide,
+      ]}
       testID={testID}
     >
       <GestureDetector gesture={pan}>
         {/* 影子不往下偏，露在上边的才够明显 */}
-        <View className="flex-1 rounded-t-ui-3xl bg-ui-bg-raised shadow-[0_0_40px_var(--ui-shadow-lg-color)]">
+        <View
+          className="flex-1 rounded-t-ui-3xl bg-ui-bg-raised shadow-[0_0_40px_var(--ui-shadow-lg-color)]"
+          style={sides}
+        >
           <View
             accessible
             accessibilityRole="adjustable"

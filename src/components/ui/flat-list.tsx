@@ -1,11 +1,18 @@
 import { type ReactElement, type Ref, useCallback, useEffect, useMemo, useRef } from "react";
-import { SectionList, type SectionListProps, type SectionListRenderItem, View } from "react-native";
+import {
+  SectionList,
+  type SectionListProps,
+  type SectionListRenderItem,
+  StyleSheet,
+  View,
+} from "react-native";
+import { Divider, type DividerInset } from "@/components/ui/divider";
 import { cx } from "@/components/ui/lib";
-import { Divider, type DividerInset } from "@/components/ui/list";
 import { LoadMore, type LoadMoreStatus } from "@/components/ui/load-more";
-import { closeOpenRow } from "@/components/ui/open-row";
+import { closeOpenRow } from "@/components/ui/parts/open-row";
 import { PullRefresh } from "@/components/ui/pull-refresh";
 import { Text } from "@/components/ui/text";
+import { useSides } from "@/components/ui/use-sides";
 
 /** 标题行的高度。固定下来，不让字撑开：一行字实际是 19.67，几十组加起来就跳不准了 */
 const TITLE = 40;
@@ -56,7 +63,7 @@ export type FlatListProps<Item> = Omit<
   };
 
 /**
- * 通栏列表 FlatList：左右铺满屏幕，条目很多或者会继续加载时用，整屏底色换成 bg-ui-bg-surface。
+ * 通栏列表 FlatList：左右铺满屏幕，条目很多或者会继续加载时用，整屏底色换成 bg-ui-bg-surface。宽屏上条目最宽 560，居中。
  * 条目固定的几条用 ListGroup。自己会滚动，要放在有固定高度的地方，不要放进 ScrollView
  */
 export function FlatList<Item>({
@@ -70,9 +77,12 @@ export function FlatList<Item>({
   stickyTitles = false,
   itemHeight,
   onScrollBeginDrag,
+  contentContainerStyle,
   className,
   ...props
 }: FlatListProps<Item>) {
+  const sides = useSides();
+  const own = StyleSheet.flatten(contentContainerStyle);
   // 有一组就不算空，哪怕组里没有条目。一条都没有时不传组，ListEmptyComponent 才会显示
   const groups = useMemo(() => {
     const all = sections ?? [{ data }];
@@ -100,6 +110,13 @@ export function FlatList<Item>({
         onEndReachedThreshold={1}
         ListFooterComponent={loadMore && <LoadMore status={loadMore} onRetry={onLoadMore} />}
         {...props}
+        contentContainerStyle={[
+          contentContainerStyle,
+          {
+            paddingLeft: sides.paddingLeft + number(own?.paddingLeft),
+            paddingRight: sides.paddingRight + number(own?.paddingRight),
+          },
+        ]}
         sections={groups}
         renderSectionHeader={renderTitle}
         stickySectionHeadersEnabled={stickyTitles}
@@ -122,6 +139,9 @@ export function FlatList<Item>({
     </View>
   );
 }
+
+/** 使用方自己加的左右边距，例如右边给索引条留的。只认数字 */
+const number = (padding: unknown) => (typeof padding === "number" ? padding : 0);
 
 function renderTitle({
   section: { title },

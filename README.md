@@ -57,4 +57,4 @@ curl -X POST localhost:8094/scenario -d '{"name":"error","times":1,"only":"page=
 
 ## 许可证
 
-代码用 [MIT 许可证](LICENSE)。图标取自 Lucide 等项目，许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。示例照片由 AI 生成，里面的人物是虚构的。
+代码用 [MIT 许可证](LICENSE)。图标取自 Lucide 等项目，许可证见[第三方声明](docs/third-party-notices.md)。示例照片由 AI 生成，里面的人物是虚构的。
